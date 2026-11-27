@@ -1,0 +1,17 @@
+### 1. Success
+POST http://localhost:8080/api/ai/generate
+Content-Type: application/json
+
+{ "prompt": "Explain what dependency injection means in Java" }
+
+### 2. Blank prompt (expect 400)
+POST http://localhost:8080/api/ai/generate
+Content-Type: application/json
+
+{ "prompt": "" }
+
+### 3. Broken JSON (expect 400)
+POST http://localhost:8080/api/ai/generate
+Content-Type: application/json
+
+{ "prompt":
