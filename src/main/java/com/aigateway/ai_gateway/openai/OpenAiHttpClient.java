@@ -10,11 +10,12 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
 @Profile("!fake")
-public class OpenAiHttpClient implements OpenAiClient{
+public class OpenAiHttpClient implements OpenAiClient {
 
     private final RestClient restClient;
     private final OpenAiProperties props;
@@ -25,9 +26,12 @@ public class OpenAiHttpClient implements OpenAiClient{
     }
 
     @Override
-    public OpenAiResult generate(String prompt) {
+    public OpenAiResult generate(List<ChatTurn> history) {
         try {
-            OpenAiRequest request = new OpenAiRequest(props.model(), prompt);
+            List<OpenAiRequest.InputMessage> input = history.stream()
+                    .map(t -> new OpenAiRequest.InputMessage(t.role(), t.content()))
+                    .toList();
+            OpenAiRequest request = new OpenAiRequest(props.model(), input);
 
             OpenAiResponse res = restClient.post()
                     .uri("/responses")
