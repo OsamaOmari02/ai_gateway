@@ -1,4 +1,7 @@
-package com.aigateway.ai_gateway.ai;
+package com.aigateway.ai_gateway.ai.dto;
+
+import com.aigateway.ai_gateway.ai.AiRequest;
+import com.aigateway.ai_gateway.ai.RequestStatus;
 
 import java.time.Instant;
 

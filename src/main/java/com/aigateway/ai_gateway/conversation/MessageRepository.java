@@ -8,4 +8,6 @@ import java.util.List;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
     List<Message> findByConversationIdAndStatus(Long conversationId, RequestStatus status, Pageable pageable);
+
+    List<Message> findByStatus(RequestStatus status);
 }

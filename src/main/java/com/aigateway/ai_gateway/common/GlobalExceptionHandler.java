@@ -6,9 +6,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.Instant;
 import java.util.stream.Collectors;
@@ -72,6 +75,34 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException e,
                                                             HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Invalid value for '" + e.getName() + "'", request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleTooLarge(MaxUploadSizeExceededException e,
+                                                        HttpServletRequest request) {
+        return build(HttpStatus.CONTENT_TOO_LARGE, "File is too large", request);
+    }
+
+    @ExceptionHandler({MissingServletRequestPartException.class,
+            MissingServletRequestParameterException.class})
+    public ResponseEntity<ErrorResponse> handleMissingPart(Exception e, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "A 'file' part is required", request);
+    }
+
+    @ExceptionHandler(
+            InvalidFileException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidFile(Exception e, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(OpenAiRefusalException.class)
+    public ResponseEntity<ErrorResponse> handleRefusal(OpenAiRefusalException e, HttpServletRequest request) {
+        return build(HttpStatus.UNPROCESSABLE_CONTENT, "The model refused to process this text", request);
+    }
+
+    @ExceptionHandler(ExtractionFailedException.class)
+    public ResponseEntity<ErrorResponse> handleExtractionFailed(ExtractionFailedException e, HttpServletRequest request) {
+        return build(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage(), request);
     }
 
     @ExceptionHandler(Exception.class)

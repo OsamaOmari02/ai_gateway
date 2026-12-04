@@ -33,7 +33,8 @@ public class ConversationService {
     }
 
     public MessageResponseDto sendMessage(Long conversationId, SendMessageRequestDto request) {
-        ConversationRecorder.PreparedTurn turn = recorder.startTurn(conversationId, request.content());
+        ConversationRecorder.PreparedTurn turn =
+                recorder.startTurn(conversationId, request.content(), request.fileIds());
         try {
             OpenAiResult result = openAiClient.generate(turn.turns());
             return recorder.completeTurn(turn.userMessageId(), result);

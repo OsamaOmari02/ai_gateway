@@ -27,7 +27,7 @@ public class AiRequest {
     @Column(columnDefinition = "TEXT")
     private String response;
 
-    private Integer inputTokens; // Integer is nullable
+    private Integer inputTokens;
     private Integer outputTokens;
 
     @Column(nullable = false)
